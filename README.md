@@ -25,7 +25,7 @@ Prepare a release from a clean `main` branch:
 make release
 ```
 
-Enter the exact `MAJOR.MINOR.PATCH` version when prompted. The command runs
+Pass `VERSION=X.Y.Z` or enter it at the prompt. A local VSIX release can use `-alpha.N`, `-beta.N` or `-rc.N`. The command runs
 checks, updates `package.json` and `CHANGELOG.md`, creates a dedicated release
 commit, and creates the matching annotated tag. Push only after review:
 
