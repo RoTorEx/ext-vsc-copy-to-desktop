@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -9,7 +10,7 @@ from datetime import date
 from pathlib import Path
 
 
-SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-(alpha|beta|rc)\.(0|[1-9][0-9]*))?$")
 
 
 def fail(message: str) -> None:
@@ -26,11 +27,13 @@ def run(*args: str, capture: bool = False) -> str:
     return result.stdout.strip() if capture else ""
 
 
-def version_tuple(value: str) -> tuple[int, int, int]:
+def version_tuple(value: str) -> tuple[int, int, int, int, int]:
     match = SEMVER.fullmatch(value)
     if not match:
-        fail("version must use MAJOR.MINOR.PATCH without a v prefix")
-    return tuple(int(part) for part in match.groups())
+        fail("use X.Y.Z with an optional -alpha.N, -beta.N or -rc.N suffix")
+    major, minor, patch, channel, serial = match.groups()
+    rank = {"alpha": 0, "beta": 1, "rc": 2, None: 3}
+    return (int(major), int(minor), int(patch), rank[channel], int(serial or 0))
 
 
 def release_changelog(text: str, version: str) -> str:
@@ -42,7 +45,7 @@ def release_changelog(text: str, version: str) -> str:
     next_release = text.find("\n## [", start)
     end = len(text) if next_release == -1 else next_release
     unreleased = text[start:end].strip()
-    if not unreleased:
+    if not any(line.strip() and not line.lstrip().startswith("#") for line in unreleased.splitlines()):
         fail("CHANGELOG.md Unreleased section is empty")
 
     before = text[:start].rstrip()
@@ -70,10 +73,16 @@ def main() -> int:
     if run("git", "status", "--short", capture=True):
         fail("worktree must be clean before release")
 
-    package = json.loads(package_path.read_text(encoding="utf-8"))
+    run("git", "fetch", "origin", "main", "--tags")
+    if run("git", "rev-parse", "HEAD", capture=True) != run("git", "rev-parse", "FETCH_HEAD", capture=True):
+        fail("synchronize main with origin/main first")
+
+    package_text = package_path.read_text(encoding="utf-8")
+    changelog_text = changelog_path.read_text(encoding="utf-8")
+    package = json.loads(package_text)
     current = str(package.get("version", ""))
     current_tuple = version_tuple(current)
-    target = input("Release version (MAJOR.MINOR.PATCH): ").strip()
+    target = os.environ.get("VERSION") or input("Release version: ").strip()
     target_tuple = version_tuple(target)
     if target_tuple <= current_tuple:
         fail(f"release version must be greater than current version {current}")
@@ -86,16 +95,21 @@ def main() -> int:
     ).returncode == 0:
         fail(f"tag already exists: {tag}")
 
-    run("make", "check")
+    notes = release_changelog(changelog_text, target)
     package["version"] = target
-    package_path.write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
-    changelog_path.write_text(
-        release_changelog(changelog_path.read_text(encoding="utf-8"), target),
-        encoding="utf-8",
-    )
-    run("make", "check")
+    updated = json.dumps(package, indent=2) + "\n"
+    try:
+        package_path.write_text(updated, encoding="utf-8")
+        changelog_path.write_text(notes, encoding="utf-8")
+        run("make", "check")
+    except BaseException:
+        for path, generated, original in ((package_path, updated, package_text),
+                                          (changelog_path, notes, changelog_text)):
+            if path.is_file() and path.read_text(encoding="utf-8") == generated:
+                path.write_text(original, encoding="utf-8")
+        raise
     run("git", "add", "--", "package.json", "CHANGELOG.md")
-    run("git", "commit", "-m", f"build: release {target}")
+    run("git", "commit", "-m", f"build: release {target}", "--", "package.json", "CHANGELOG.md")
     run("git", "tag", "-a", tag, "-m", f"Release {tag}")
     print(f"Prepared {tag}. Push it with: make release-push")
     return 0
