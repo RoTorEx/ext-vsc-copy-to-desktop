@@ -39,6 +39,3 @@ temp/
 
 # VS Code extension artifacts
 *.vsix
-
-# Vibecoding Kernel source pointer (local machine path; must not be committed)
-.vibe/KERNEL_SOURCE

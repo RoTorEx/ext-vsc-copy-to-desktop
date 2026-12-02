@@ -33,13 +33,6 @@ commit, and creates the matching annotated tag. Push only after review:
 make release-push
 ```
 
-## Kernel sync
-
-```bash
-make vibe-kernel-set
-make vibe-pull
-```
-
 ## Run locally for development
 
 Open this folder in VS Code and press `F5` to launch a new Extension Development Host window.
