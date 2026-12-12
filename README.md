@@ -1,21 +1,23 @@
 # Copy to Desktop
 
-A minimal VS Code extension that adds a **Copy to Desktop** option to the Explorer context menu and editor tab menu.
+Copy a file or folder from VS Code to your macOS Desktop without opening
+Finder. Existing items keep their names. The extension adds a number to the
+new copy if the name is taken.
 
-## How to use
+## Install and try it
 
-1. Open a folder in VS Code.
-2. Right-click any file or folder in the Explorer sidebar, or right-click an editor tab.
-3. Select **Copy to Desktop**.
-4. The file or folder is copied to your macOS Desktop. If an item with the same name already exists, a numbered suffix is appended automatically.
+With Git, Node.js, Make and the VS Code `code` command on your PATH, run
 
-## Build and install locally
-
-```bash
+```sh
+git clone https://github.com/RoTorEx/ext-vsc-copy-to-desktop.git
+cd ext-vsc-copy-to-desktop
+make check
 make install
 ```
 
-Then reload VS Code.
+Reload VS Code. In Explorer, right-click a sample file and select **Copy to
+Desktop**. Repeat the command and check that both copies are on the Desktop.
+You can also right-click an editor tab.
 
 ## Release a new version
 
@@ -45,3 +47,7 @@ Open this folder in VS Code and press `F5` to launch a new Extension Development
 
 See [usage logging](docs/usage-logging.md) for product events, privacy, paths,
 rotation and interpretation limits.
+
+## License
+
+[MIT](LICENSE)

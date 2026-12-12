@@ -29,7 +29,7 @@ build: icon
 	@echo "Building $(VSIX)..."
 	@rm -rf $(DIST_DIR)
 	@mkdir -p $(DIST_DIR)/extension
-	@cp package.json extension.js usage.js README.md icon.png $(DIST_DIR)/extension/
+	@cp package.json extension.js usage.js README.md LICENSE icon.png $(DIST_DIR)/extension/
 	@cd $(DIST_DIR) && zip -r $(notdir $(VSIX)) extension
 	@echo "Built: $(VSIX)"
 

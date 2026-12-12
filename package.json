@@ -5,6 +5,11 @@
   "version": "0.1.0",
   "publisher": "alex",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RoTorEx/ext-vsc-copy-to-desktop.git"
+  },
+  "keywords": ["desktop", "copy", "explorer", "macos", "vscode"],
   "icon": "icon.png",
   "engines": {
     "vscode": "^1.70.0"
@@ -46,7 +51,7 @@
     }
   },
   "scripts": {
-    "test": "echo \"No tests yet.\""
+    "test": "node --test tests/*.test.js"
   },
   "devDependencies": {
     "@types/vscode": "^1.70.0"
